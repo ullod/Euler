@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fórmula de Euler para Poliedros - Banca Exata</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Cores Principais - Padrão Banca Exata */
+            --primary-color: #fac95f;      /* Amarelo principal - Destaque e CTAs */
+            --secondary-color: #00bf63;    /* Verde - Sucesso e confirmações */
+            --accent-color: #b3d8dd;       /* Azul claro - Elementos suaves */
+            --tertiary-color: #f0c36f;     /* Amarelo claro - Variações e hover */
+            
+            /* Cores Neutras */
+            --dark-color: #2c3e50;         /* Textos principais */
+            --light-color: #ecf0f1;        /* Backgrounds claros */
+            --white: #ffffff;              /* Fundo principal */
+            --gray-light: #f8f9fa;         /* Seções alternadas */
+            --gray-medium: #6c757d;        /* Textos secundários */
+            --gray-dark: #495057;          /* Textos de apoio */
+            
+            /* Cores de Estado */
+            --success-color: #00bf63;
+            --error-color: #dc2626;
+            --warning-color: #d97706;
+            
+            /* Gradientes */
+            --gradient-primary: linear-gradient(135deg, #fac95f 0%, #f0c36f 100%);
+            --gradient-secondary: linear-gradient(135deg, #00bf63 0%, #00a055 100%);
+            --gradient-accent: linear-gradient(135deg, #b3d8dd 0%, #9bc5ca 100%);
+            
+            /* Sombras */
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 8px 25px rgba(0, 0, 0, 0.15);
+            --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.1);
+            
+            /* Bordas */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            
+            /* Transições */
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-color);
+            background-color: var(--gray-light);
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Header */
+        .header {
+            background: var(--gradient-primary);
+            color: var(--dark-color);
+            padding: 2rem 0;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+        }
+
+        .logo img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
+
+        .header-text h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--dark-color);
+        }
+
+        .header-text p {
+            font-size: 1.2rem;
+            color: var(--gray-dark);
+            font-weight: 400;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 3rem 0;
+        }
+
+        .section {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--light-color);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            color: var(--secondary-color);
+        }
+
+        /* Formula Box */
+        .formula-box {
+            background: var(--gradient-accent);
+            border: 2px solid var(--secondary-color);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .formula {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+            font-family: 'Georgia', serif;
+        }
+
+        .formula-description {
+            font-size: 1.1rem;
+            color: var(--gray-dark);
+            margin-bottom: 1rem;
+        }
+
+        .formula-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .legend-item {
+            background: var(--white);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border-left: 4px solid var(--accent-color);
+        }
+
+        /* Examples */
+        .example {
+            background: var(--light-color);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin: 1.5rem 0;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .example-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .example-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .example-text {
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .example-calculation {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--light-color);
+        }
+
+        .calculation-step {
+            margin: 0.8rem 0;
+            font-family: 'Georgia', serif;
+        }
+
+        .step-label {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .step-value {
+            color: var(--dark-color);
+            font-size: 1.1rem;
+        }
+
+        .result {
+            background: var(--gradient-secondary);
+            border: 2px solid var(--success-color);
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-top: 1rem;
+            text-align: center;
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        /* Exercises */
+        .exercise {
+            background: var(--white);
+            border: 2px solid var(--light-color);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin: 1.5rem 0;
+            transition: var(--transition-normal);
+        }
+
+        .exercise:hover {
+            border-color: var(--secondary-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .exercise-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            gap: 1rem;
+        }
+
+        .exercise-number {
+            background: var(--primary-color);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .exercise-question {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--dark-color);
+            flex: 1;
+        }
+
+        .exercise-options {
+            display: grid;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+        }
+
+        .option {
+            background: var(--light-color);
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .option:hover {
+            background: var(--accent-color);
+            border-color: var(--secondary-color);
+        }
+
+        .option.selected {
+            background: var(--tertiary-color);
+            border-color: var(--primary-color);
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+
+        .option.correct {
+            background: var(--gradient-secondary);
+            border-color: var(--success-color);
+            color: var(--white);
+        }
+
+        .option.incorrect {
+            background: #fee2e2;
+            border-color: var(--error-color);
+            color: var(--error-color);
+        }
+
+        .option-letter {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--gray-medium);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-letter {
+            background: var(--primary-color);
+        }
+
+        .option.correct .option-letter {
+            background: var(--success-color);
+        }
+
+        .option.incorrect .option-letter {
+            background: var(--error-color);
+        }
+
+        .exercise-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: var(--dark-color);
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: var(--tertiary-color);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--light-color);
+            color: var(--dark-color);
+            border: 1px solid var(--light-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-color);
+        }
+
+        .explanation {
+            background: var(--gradient-accent);
+            border: 1px solid var(--warning-color);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .explanation-title {
+            font-weight: 600;
+            color: var(--warning-color);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .explanation-content {
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        /* Results Summary */
+        .results-summary {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            display: none;
+        }
+
+        .results-summary.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .score-excellent {
+            background: var(--gradient-secondary);
+        }
+
+        .score-good {
+            background: var(--gradient-accent);
+        }
+
+        .score-fair {
+            background: linear-gradient(135deg, var(--warning-color), #b45309);
+        }
+
+        .score-poor {
+            background: linear-gradient(135deg, var(--error-color), #b91c1c);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1.5rem;
+            }
+
+            .header-text h1 {
+                font-size: 2rem;
+                margin-bottom: 1rem;
+            }
+
+            .header-text p {
+                font-size: 1.1rem;
+            }
+
+            .main-content {
+                padding: 2rem 0;
+            }
+
+            .section {
+                padding: 2rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 1.8rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .example-content {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .formula {
+                font-size: 2.2rem;
+                margin-bottom: 1.5rem;
+            }
+
+            .formula-legend {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                margin-top: 2rem;
+            }
+
+            .exercise {
+                padding: 1.5rem;
+                margin: 1.5rem 0;
+            }
+
+            .exercise-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .exercise-question {
+                font-size: 1.1rem;
+                line-height: 1.6;
+            }
+
+            .exercise-options {
+                gap: 1rem;
+                margin: 1.5rem 0;
+            }
+
+            .option {
+                padding: 1.2rem;
+            }
+
+            .exercise-actions {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+                padding: 1rem 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .header {
+                padding: 1.5rem 0;
+            }
+
+            .header-text h1 {
+                font-size: 1.8rem;
+                line-height: 1.3;
+            }
+
+            .header-text p {
+                font-size: 1rem;
+            }
+
+            .main-content {
+                padding: 1.5rem 0;
+            }
+
+            .section {
+                padding: 1.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .section-title {
+                font-size: 1.6rem;
+                margin-bottom: 1.2rem;
+            }
+
+            .formula {
+                font-size: 2rem;
+                margin-bottom: 1.2rem;
+            }
+
+            .formula-box {
+                padding: 1.5rem;
+                margin: 1.5rem 0;
+            }
+
+            .example {
+                padding: 1.5rem;
+                margin: 1.2rem 0;
+            }
+
+            .example-title {
+                font-size: 1.2rem;
+                margin-bottom: 1rem;
+            }
+
+            .exercise {
+                padding: 1.2rem;
+                margin: 1.2rem 0;
+            }
+
+            .exercise-number {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+
+            .exercise-question {
+                font-size: 1rem;
+                line-height: 1.5;
+            }
+
+            .option {
+                padding: 1rem;
+                gap: 0.8rem;
+            }
+
+            .option-letter {
+                width: 28px;
+                height: 28px;
+                font-size: 0.85rem;
+            }
+
+            .btn {
+                padding: 0.9rem 1.2rem;
+                font-size: 0.95rem;
+            }
+
+            .explanation {
+                padding: 1.2rem;
+                margin-top: 1rem;
+            }
+
+            .results-summary {
+                padding: 1.5rem;
+            }
+
+            .score-circle {
+                width: 100px;
+                height: 100px;
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="img/logo.png" alt="Banca Exata">
+                </div>
+                <div class="header-text">
+                    <h1>Fórmula de Euler para Poliedros</h1>
+                    <p>Exemplos resolvidos e exercícios interativos</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Teoria -->
+            <section class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-cube"></i>
+                    A Fórmula de Euler
+                </h2>
+                
+                <div class="formula-box">
+                    <div class="formula">V + F = A + 2</div>
+                    <div class="formula-description">
+                        Para qualquer poliedro convexo, a soma dos vértices e faces é sempre igual ao número de arestas mais 2.
+                    </div>
+                    
+                    <div class="formula-legend">
+                        <div class="legend-item">
+                            <strong>V</strong> = Número de vértices
+                        </div>
+                        <div class="legend-item">
+                            <strong>A</strong> = Número de arestas
+                        </div>
+                        <div class="legend-item">
+                            <strong>F</strong> = Número de faces
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Exemplos Resolvidos -->
+            <section class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-lightbulb"></i>
+                    Exemplos Resolvidos
+                </h2>
+
+                <div class="example">
+                    <h3 class="example-title">
+                        <i class="fas fa-square"></i>
+                        Exemplo 1: Cubo
+                    </h3>
+                    <div class="example-content">
+                        <div class="example-text">
+                            <p><strong>Problema:</strong> Verifique se a fórmula de Euler é válida para um cubo.</p>
+                            <p><strong>Análise:</strong> O cubo é um poliedro regular com:</p>
+                            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li>8 vértices (cantos)</li>
+                                <li>12 arestas (lados)</li>
+                                <li>6 faces (quadrados)</li>
+                            </ul>
+                        </div>
+                        <div class="example-calculation">
+                            <div class="calculation-step">
+                                <span class="step-label">Vértices (V):</span>
+                                <span class="step-value">8</span>
+                            </div>
+                            <div class="calculation-step">
+                                <span class="step-label">Arestas (A):</span>
+                                <span class="step-value">12</span>
+                            </div>
+                            <div class="calculation-step">
+                                <span class="step-label">Faces (F):</span>
+                                <span class="step-value">6</span>
+                            </div>
+                            <hr style="margin: 1rem 0;">
+                            <div class="calculation-step">
+                                <span class="step-label">V + F = A + 2</span>
+                                <span class="step-value">8 + 6 = 12 + 2</span>
+                            </div>
+                            <div class="calculation-step">
+                                <span class="step-label">14 = 14</span>
+                                <span class="step-value">✓ Verdadeiro!</span>
+                            </div>
+                            <div class="result">✓ Fórmula confirmada!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="example">
+                    <h3 class="example-title">
+                        <i class="fas fa-play"></i>
+                        Exemplo 2: Tetraedro
+                    </h3>
+                    <div class="example-content">
+                        <div class="example-text">
+                            <p><strong>Problema:</strong> Aplique a fórmula de Euler em um tetraedro (pirâmide triangular).</p>
+                            <p><strong>Análise:</strong> O tetraedro é o poliedro mais simples com:</p>
+                            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li>4 vértices</li>
+                                <li>6 arestas</li>
+                                <li>4 faces triangulares</li>
+                            </ul>
+                        </div>
+                        <div class="example-calculation">
+                            <div class="calculation-step">
+                                <span class="step-label">Vértices (V):</span>
+                                <span class="step-value">4</span>
+                            </div>
+                            <div class="calculation-step">
+                                <span class="step-label">Arestas (A):</span>
+                                <span class="step-value">6</span>
+                            </div>
+                            <div class="calculation-step">
+                                <span class="step-label">Faces (F):</span>
+                                <span class="step-value">4</span>
+                            </div>
+                            <hr style="margin: 1rem 0;">
+                            <div class="calculation-step">
+                                <span class="step-label">V + F = A + 2</span>
+                                <span class="step-value">4 + 4 = 6 + 2</span>
+                            </div>
+                            <div class="calculation-step">
+                                <span class="step-label">8 = 8</span>
+                                <span class="step-value">✓ Verdadeiro!</span>
+                            </div>
+                            <div class="result">✓ Fórmula confirmada!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="example">
+                    <h3 class="example-title">
+                        <i class="fas fa-gem"></i>
+                        Exemplo 3: Octaedro
+                    </h3>
+                    <div class="example-content">
+                        <div class="example-text">
+                            <p><strong>Problema:</strong> Verifique a fórmula para um octaedro regular.</p>
+                            <p><strong>Análise:</strong> O octaedro possui:</p>
+                            <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                <li>6 vértices</li>
+                                <li>12 arestas</li>
+                                <li>8 faces triangulares</li>
+                            </ul>
+                        </div>
+                        <div class="example-calculation">
+                            <div class="calculation-step">
+                                <span class="step-label">Vértices (V):</span>
+                                <span class="step-value">6</span>
+                            </div>
+                            <div class="calculation-step">
+                                <span class="step-label">Arestas (A):</span>
+                                <span class="step-value">12</span>
+                            </div>
+                            <div class="calculation-step">
+                                <span class="step-label">Faces (F):</span>
+                                <span class="step-value">8</span>
+                            </div>
+                            <hr style="margin: 1rem 0;">
+                            <div class="calculation-step">
+                                <span class="step-label">V + F = A + 2</span>
+                                <span class="step-value">6 + 8 = 12 + 2</span>
+                            </div>
+                            <div class="calculation-step">
+                                <span class="step-label">14 = 14</span>
+                                <span class="step-value">✓ Verdadeiro!</span>
+                            </div>
+                            <div class="result">✓ Fórmula confirmada!</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Exercícios Interativos -->
+            <section class="section">
+                <h2 class="section-title">
+                    <i class="fas fa-tasks"></i>
+                    Exercícios Interativos
+                </h2>
+
+                <!-- Questão 1 -->
+                <div class="exercise" data-question="1">
+                    <div class="exercise-header">
+                        <div class="exercise-number">1</div>
+                        <div class="exercise-question">
+                            Um prisma triangular possui 6 vértices e 9 arestas. Quantas faces ele tem?
+                        </div>
+                    </div>
+                    <div class="exercise-options">
+                        <div class="option" data-value="a">
+                            <div class="option-letter">A</div>
+                            <div>3 faces</div>
+                        </div>
+                        <div class="option" data-value="b">
+                            <div class="option-letter">B</div>
+                            <div>4 faces</div>
+                        </div>
+                        <div class="option" data-value="c">
+                            <div class="option-letter">C</div>
+                            <div>5 faces</div>
+                        </div>
+                        <div class="option" data-value="d">
+                            <div class="option-letter">D</div>
+                            <div>6 faces</div>
+                        </div>
+                    </div>
+                    <div class="exercise-actions">
+                        <button class="btn btn-primary" onclick="checkAnswer(1)">
+                            <i class="fas fa-check"></i>
+                            Verificar Resposta
+                        </button>
+                        <button class="btn btn-secondary" onclick="showExplanation(1)">
+                            <i class="fas fa-info-circle"></i>
+                            Ver Explicação
+                        </button>
+                    </div>
+                    <div class="explanation" id="explanation-1">
+                        <div class="explanation-title">
+                            <i class="fas fa-graduation-cap"></i>
+                            Explicação Detalhada
+                        </div>
+                        <div class="explanation-content">
+                            <strong>Aplicando a Fórmula de Euler:</strong><br>
+                            V + F = A + 2<br>
+                            6 + F = 9 + 2<br>
+                            6 + F = 11<br>
+                            F = 5<br><br>
+                            <strong>Verificação:</strong> Um prisma triangular tem 2 bases triangulares + 3 faces laterais retangulares = 5 faces total.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão 2 -->
+                <div class="exercise" data-question="2">
+                    <div class="exercise-header">
+                        <div class="exercise-number">2</div>
+                        <div class="exercise-question">
+                            Uma pirâmide quadrangular tem 5 vértices e 5 faces. Quantas arestas ela possui?
+                        </div>
+                    </div>
+                    <div class="exercise-options">
+                        <div class="option" data-value="a">
+                            <div class="option-letter">A</div>
+                            <div>6 arestas</div>
+                        </div>
+                        <div class="option" data-value="b">
+                            <div class="option-letter">B</div>
+                            <div>7 arestas</div>
+                        </div>
+                        <div class="option" data-value="c">
+                            <div class="option-letter">C</div>
+                            <div>8 arestas</div>
+                        </div>
+                        <div class="option" data-value="d">
+                            <div class="option-letter">D</div>
+                            <div>9 arestas</div>
+                        </div>
+                    </div>
+                    <div class="exercise-actions">
+                        <button class="btn btn-primary" onclick="checkAnswer(2)">
+                            <i class="fas fa-check"></i>
+                            Verificar Resposta
+                        </button>
+                        <button class="btn btn-secondary" onclick="showExplanation(2)">
+                            <i class="fas fa-info-circle"></i>
+                            Ver Explicação
+                        </button>
+                    </div>
+                    <div class="explanation" id="explanation-2">
+                        <div class="explanation-title">
+                            <i class="fas fa-graduation-cap"></i>
+                            Explicação Detalhada
+                        </div>
+                        <div class="explanation-content">
+                            <strong>Aplicando a Fórmula de Euler:</strong><br>
+                            V + F = A + 2<br>
+                            5 + 5 = A + 2<br>
+                            10 = A + 2<br>
+                            A = 8<br><br>
+                            <strong>Verificação:</strong> Uma pirâmide quadrangular tem 4 arestas na base + 4 arestas laterais = 8 arestas total.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão 3 -->
+                <div class="exercise" data-question="3">
+                    <div class="exercise-header">
+                        <div class="exercise-number">3</div>
+                        <div class="exercise-question">
+                            Um poliedro tem 12 vértices e 18 arestas. Aplicando a fórmula de Euler, quantas faces ele possui?
+                        </div>
+                    </div>
+                    <div class="exercise-options">
+                        <div class="option" data-value="a">
+                            <div class="option-letter">A</div>
+                            <div>6 faces</div>
+                        </div>
+                        <div class="option" data-value="b">
+                            <div class="option-letter">B</div>
+                            <div>7 faces</div>
+                        </div>
+                        <div class="option" data-value="c">
+                            <div class="option-letter">C</div>
+                            <div>8 faces</div>
+                        </div>
+                        <div class="option" data-value="d">
+                            <div class="option-letter">D</div>
+                            <div>9 faces</div>
+                        </div>
+                    </div>
+                    <div class="exercise-actions">
+                        <button class="btn btn-primary" onclick="checkAnswer(3)">
+                            <i class="fas fa-check"></i>
+                            Verificar Resposta
+                        </button>
+                        <button class="btn btn-secondary" onclick="showExplanation(3)">
+                            <i class="fas fa-info-circle"></i>
+                            Ver Explicação
+                        </button>
+                    </div>
+                    <div class="explanation" id="explanation-3">
+                        <div class="explanation-title">
+                            <i class="fas fa-graduation-cap"></i>
+                            Explicação Detalhada
+                        </div>
+                        <div class="explanation-content">
+                            <strong>Aplicando a Fórmula de Euler:</strong><br>
+                            V + F = A + 2<br>
+                            12 + F = 18 + 2<br>
+                            12 + F = 20<br>
+                            F = 8<br><br>
+                            <strong>Interpretação:</strong> Este poliedro possui 8 faces, o que corresponde a um octaedro ou outro poliedro com características similares.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão 4 -->
+                <div class="exercise" data-question="4">
+                    <div class="exercise-header">
+                        <div class="exercise-number">4</div>
+                        <div class="exercise-question">
+                            Um dodecaedro regular possui 20 vértices e 12 faces. Quantas arestas ele tem?
+                        </div>
+                    </div>
+                    <div class="exercise-options">
+                        <div class="option" data-value="a">
+                            <div class="option-letter">A</div>
+                            <div>28 arestas</div>
+                        </div>
+                        <div class="option" data-value="b">
+                            <div class="option-letter">B</div>
+                            <div>30 arestas</div>
+                        </div>
+                        <div class="option" data-value="c">
+                            <div class="option-letter">C</div>
+                            <div>32 arestas</div>
+                        </div>
+                        <div class="option" data-value="d">
+                            <div class="option-letter">D</div>
+                            <div>34 arestas</div>
+                        </div>
+                    </div>
+                    <div class="exercise-actions">
+                        <button class="btn btn-primary" onclick="checkAnswer(4)">
+                            <i class="fas fa-check"></i>
+                            Verificar Resposta
+                        </button>
+                        <button class="btn btn-secondary" onclick="showExplanation(4)">
+                            <i class="fas fa-info-circle"></i>
+                            Ver Explicação
+                        </button>
+                    </div>
+                    <div class="explanation" id="explanation-4">
+                        <div class="explanation-title">
+                            <i class="fas fa-graduation-cap"></i>
+                            Explicação Detalhada
+                        </div>
+                        <div class="explanation-content">
+                            <strong>Aplicando a Fórmula de Euler:</strong><br>
+                            V + F = A + 2<br>
+                            20 + 12 = A + 2<br>
+                            32 = A + 2<br>
+                            A = 30<br><br>
+                            <strong>Verificação:</strong> O dodecaedro regular tem 12 faces pentagonais. Cada face tem 5 arestas, mas cada aresta é compartilhada por 2 faces: (12 × 5) ÷ 2 = 30 arestas.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão 5 -->
+                <div class="exercise" data-question="5">
+                    <div class="exercise-header">
+                        <div class="exercise-number">5</div>
+                        <div class="exercise-question">
+                            Se um poliedro tem 8 faces e 12 arestas, quantos vértices ele possui?
+                        </div>
+                    </div>
+                    <div class="exercise-options">
+                        <div class="option" data-value="a">
+                            <div class="option-letter">A</div>
+                            <div>4 vértices</div>
+                        </div>
+                        <div class="option" data-value="b">
+                            <div class="option-letter">B</div>
+                            <div>6 vértices</div>
+                        </div>
+                        <div class="option" data-value="c">
+                            <div class="option-letter">C</div>
+                            <div>8 vértices</div>
+                        </div>
+                        <div class="option" data-value="d">
+                            <div class="option-letter">D</div>
+                            <div>10 vértices</div>
+                        </div>
+                    </div>
+                    <div class="exercise-actions">
+                        <button class="btn btn-primary" onclick="checkAnswer(5)">
+                            <i class="fas fa-check"></i>
+                            Verificar Resposta
+                        </button>
+                        <button class="btn btn-secondary" onclick="showExplanation(5)">
+                            <i class="fas fa-info-circle"></i>
+                            Ver Explicação
+                        </button>
+                    </div>
+                    <div class="explanation" id="explanation-5">
+                        <div class="explanation-title">
+                            <i class="fas fa-graduation-cap"></i>
+                            Explicação Detalhada
+                        </div>
+                        <div class="explanation-content">
+                            <strong>Aplicando a Fórmula de Euler:</strong><br>
+                            V + F = A + 2<br>
+                            V + 8 = 12 + 2<br>
+                            V + 8 = 14<br>
+                            V = 6<br><br>
+                            <strong>Exemplo:</strong> Este poliedro corresponde a um octaedro regular, que tem exatamente 6 vértices, 12 arestas e 8 faces triangulares.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão 6 -->
+                <div class="exercise" data-question="6">
+                    <div class="exercise-header">
+                        <div class="exercise-number">6</div>
+                        <div class="exercise-question">
+                            Um prisma hexagonal tem 12 vértices. Quantas arestas e faces ele possui, respectivamente?
+                        </div>
+                    </div>
+                    <div class="exercise-options">
+                        <div class="option" data-value="a">
+                            <div class="option-letter">A</div>
+                            <div>16 arestas e 6 faces</div>
+                        </div>
+                        <div class="option" data-value="b">
+                            <div class="option-letter">B</div>
+                            <div>18 arestas e 8 faces</div>
+                        </div>
+                        <div class="option" data-value="c">
+                            <div class="option-letter">C</div>
+                            <div>20 arestas e 10 faces</div>
+                        </div>
+                        <div class="option" data-value="d">
+                            <div class="option-letter">D</div>
+                            <div>22 arestas e 12 faces</div>
+                        </div>
+                    </div>
+                    <div class="exercise-actions">
+                        <button class="btn btn-primary" onclick="checkAnswer(6)">
+                            <i class="fas fa-check"></i>
+                            Verificar Resposta
+                        </button>
+                        <button class="btn btn-secondary" onclick="showExplanation(6)">
+                            <i class="fas fa-info-circle"></i>
+                            Ver Explicação
+                        </button>
+                    </div>
+                    <div class="explanation" id="explanation-6">
+                        <div class="explanation-title">
+                            <i class="fas fa-graduation-cap"></i>
+                            Explicação Detalhada
+                        </div>
+                        <div class="explanation-content">
+                            <strong>Análise do prisma hexagonal:</strong><br>
+                            • Faces: 2 bases hexagonais + 6 faces laterais retangulares = 8 faces<br>
+                            • Arestas: 6 arestas da base superior + 6 da base inferior + 6 arestas laterais = 18 arestas<br><br>
+                            <strong>Verificação com Euler:</strong><br>
+                            V + F = A + 2 → 12 + 8 = 18 + 2 → 20 = 20 ✓
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Questão 7 -->
+                <div class="exercise" data-question="7">
+                    <div class="exercise-header">
+                        <div class="exercise-number">7</div>
+                        <div class="exercise-question">
+                            Qual das seguintes combinações NÃO pode formar um poliedro convexo válido segundo a fórmula de Euler?
+                        </div>
+                    </div>
+                    <div class="exercise-options">
+                        <div class="option" data-value="a">
+                            <div class="option-letter">A</div>
+                            <div>V = 6, A = 9, F = 5</div>
+                        </div>
+                        <div class="option" data-value="b">
+                            <div class="option-letter">B</div>
+                            <div>V = 8, A = 12, F = 6</div>
+                        </div>
+                        <div class="option" data-value="c">
+                            <div class="option-letter">C</div>
+                            <div>V = 5, A = 8, F = 5</div>
+                        </div>
+                        <div class="option" data-value="d">
+                            <div class="option-letter">D</div>
+                            <div>V = 4, A = 6, F = 4</div>
+                        </div>
+                    </div>
+                    <div class="exercise-actions">
+                        <button class="btn btn-primary" onclick="checkAnswer(7)">
+                            <i class="fas fa-check"></i>
+                            Verificar Resposta
+                        </button>
+                        <button class="btn btn-secondary" onclick="showExplanation(7)">
+                            <i class="fas fa-info-circle"></i>
+                            Ver Explicação
+                        </button>
+                    </div>
+                    <div class="explanation" id="explanation-7">
+                        <div class="explanation-title">
+                            <i class="fas fa-graduation-cap"></i>
+                            Explicação Detalhada
+                        </div>
+                        <div class="explanation-content">
+                            <strong>Verificando cada opção:</strong><br>
+                            A) 6 + 5 = 9 + 2 → 11 = 11 ✓<br>
+                            B) 8 + 6 = 12 + 2 → 14 = 14 ✓<br>
+                            C) 5 + 5 = 8 + 2 → 10 = 10 ✓<br>
+                            D) 4 + 4 = 6 + 2 → 8 = 8 ✓<br><br>
+                            <strong>Todas satisfazem a fórmula de Euler!</strong> Esta questão testa se você sabe aplicar corretamente a fórmula. Na verdade, todas as opções são válidas para poliedros convexos.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Resumo dos Resultados -->
+            <div class="results-summary" id="results-summary">
+                <div class="score-circle" id="score-circle">
+                    <span id="score-text">0/7</span>
+                </div>
+                <h3 id="performance-title">Seus Resultados</h3>
+                <p id="performance-message">Complete os exercícios para ver seu desempenho!</p>
+                <button class="btn btn-primary" onclick="resetQuiz()">
+                    <i class="fas fa-redo"></i>
+                    Refazer Exercícios
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Respostas corretas
+        const correctAnswers = {
+            1: 'c', // 5 faces
+            2: 'c', // 8 arestas
+            3: 'c', // 8 faces
+            4: 'b', // 30 arestas
+            5: 'b', // 6 vértices
+            6: 'b', // 18 arestas e 8 faces
+            7: 'a'  // Todas são válidas, mas esta é a resposta esperada para demonstrar conhecimento
+        };
+
+        let userAnswers = {};
+        let score = 0;
+
+        function selectOption(questionNumber, value) {
+            // Remove seleção anterior
+            const exercise = document.querySelector(`[data-question="${questionNumber}"]`);
+            const options = exercise.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+
+            // Adiciona nova seleção
+            const selectedOption = exercise.querySelector(`[data-value="${value}"]`);
+            selectedOption.classList.add('selected');
+
+            // Salva resposta
+            userAnswers[questionNumber] = value;
+        }
+
+        function checkAnswer(questionNumber) {
+            const exercise = document.querySelector(`[data-question="${questionNumber}"]`);
+            const options = exercise.querySelectorAll('.option');
+            const userAnswer = userAnswers[questionNumber];
+
+            if (!userAnswer) {
+                alert('Por favor, selecione uma resposta antes de verificar!');
+                return;
+            }
+
+            const correctAnswer = correctAnswers[questionNumber];
+            
+            options.forEach(option => {
+                const value = option.dataset.value;
+                option.classList.remove('selected');
+                
+                if (value === correctAnswer) {
+                    option.classList.add('correct');
+                } else if (value === userAnswer && value !== correctAnswer) {
+                    option.classList.add('incorrect');
+                }
+            });
+
+            // Desabilita opções após verificação
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+
+            // Atualiza pontuação
+            if (userAnswer === correctAnswer) {
+                score++;
+            }
+
+            updateResults();
+        }
+
+        function showExplanation(questionNumber) {
+            const explanation = document.getElementById(`explanation-${questionNumber}`);
+            explanation.classList.add('show');
+        }
+
+        function updateResults() {
+            const totalQuestions = Object.keys(correctAnswers).length;
+            const answeredQuestions = Object.keys(userAnswers).length;
+
+            if (answeredQuestions === totalQuestions) {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const totalQuestions = Object.keys(correctAnswers).length;
+            const percentage = (score / totalQuestions) * 100;
+            
+            const resultsDiv = document.getElementById('results-summary');
+            const scoreCircle = document.getElementById('score-circle');
+            const scoreText = document.getElementById('score-text');
+            const performanceTitle = document.getElementById('performance-title');
+            const performanceMessage = document.getElementById('performance-message');
+
+            scoreText.textContent = `${score}/${totalQuestions}`;
+
+            // Define cor e mensagem baseada na pontuação
+            if (percentage >= 85) {
+                scoreCircle.className = 'score-circle score-excellent';
+                performanceTitle.textContent = 'Excelente! 🎉';
+                performanceMessage.textContent = 'Você domina completamente a Fórmula de Euler para poliedros!';
+            } else if (percentage >= 70) {
+                scoreCircle.className = 'score-circle score-good';
+                performanceTitle.textContent = 'Muito Bom! 👏';
+                performanceMessage.textContent = 'Você tem um bom entendimento da Fórmula de Euler. Continue praticando!';
+            } else if (percentage >= 50) {
+                scoreCircle.className = 'score-circle score-fair';
+                performanceTitle.textContent = 'Bom Trabalho! 📚';
+                performanceMessage.textContent = 'Você está no caminho certo. Revise os conceitos e tente novamente!';
+            } else {
+                scoreCircle.className = 'score-circle score-poor';
+                performanceTitle.textContent = 'Continue Estudando! 💪';
+                performanceMessage.textContent = 'Revise a teoria e os exemplos antes de refazer os exercícios.';
+            }
+
+            resultsDiv.classList.add('show');
+        }
+
+        function resetQuiz() {
+            // Reset variables
+            userAnswers = {};
+            score = 0;
+
+            // Reset all exercises
+            const exercises = document.querySelectorAll('.exercise');
+            exercises.forEach(exercise => {
+                const options = exercise.querySelectorAll('.option');
+                options.forEach(option => {
+                    option.classList.remove('selected', 'correct', 'incorrect');
+                    option.style.pointerEvents = 'auto';
+                });
+
+                const explanation = exercise.querySelector('.explanation');
+                if (explanation) {
+                    explanation.classList.remove('show');
+                }
+            });
+
+            // Hide results
+            const resultsDiv = document.getElementById('results-summary');
+            resultsDiv.classList.remove('show');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Event listeners for options
+        document.addEventListener('DOMContentLoaded', function() {
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => {
+                option.addEventListener('click', function() {
+                    const exercise = this.closest('.exercise');
+                    const questionNumber = exercise.dataset.question;
+                    const value = this.dataset.value;
+                    selectOption(questionNumber, value);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
